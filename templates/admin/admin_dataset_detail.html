@@ -1,0 +1,128 @@
+{% extends "admin/adminbase.html" %}
+{% block content %}
+
+<style>
+    :root {
+        --primary: #4f46e5;
+        --bg-main: #f9fafb;
+        --border-color: #e5e7eb;
+        --text-muted: #6b7280;
+    }
+
+    .detail-container {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        padding: 24px;
+    }
+
+    /* Header & Navigation */
+    .breadcrumb {
+        margin-bottom: 8px;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+    .breadcrumb a {
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .header-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 15px;
+    }
+
+    .disease-title {
+        font-size: 1.875rem;
+        font-weight: 800;
+        color: #111827;
+        margin: 0;
+    }
+
+    .image-stats {
+        background: #eef2ff;
+        color: var(--primary);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    /* Responsive Grid */
+    .image-grid {
+        display: grid;
+        /* Responsive: 1 col on mobile, 3 on tablet, 5 on desktop */
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .image-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        padding: 8px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .image-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary);
+    }
+
+    .dataset-img {
+        width: 100%;
+        aspect-ratio: 1 / 1; /* Keeps images perfectly square */
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+        cursor: zoom-in;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 12px;
+        border: 2px dashed var(--border-color);
+    }
+</style>
+
+<div class="detail-container">
+    <nav class="breadcrumb">
+        <a href="{% url 'admin_dataset_overview' %}">Datasets</a> &nbsp;/&nbsp; {{ disease_name|title }}
+    </nav>
+
+    <div class="header-group">
+        <div>
+            <h2 class="disease-title">{{ disease_name|title }} Dataset</h2>
+            <p style="color: var(--text-muted); margin-top: 5px;">Showing all verified clinical samples for this category.</p>
+        </div>
+        <div class="image-stats">
+            {{ count }} Total Images
+        </div>
+    </div>
+
+    <div class="image-grid">
+        {% for img in images %}
+        <div class="image-card">
+            <img src="{{ img }}" 
+                 alt="{{ disease_name }} sample" 
+                 class="dataset-img"
+                 loading="lazy"> </div>
+        {% empty %}
+        </div> <div class="empty-state">
+            <h3 style="color: #374151;">No images found</h3>
+            <p style="color: var(--text-muted);">There are currently no approved images for this disease category.</p>
+            <br>
+            <a href="{% url 'admin_dataset_overview' %}" style="color: var(--primary); font-weight: 600;">Return to Overview</a>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

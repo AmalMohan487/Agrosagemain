@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen bg-slate-50">
+
+  <!-- HEADER -->
+  <header class="w-full pt-6 pb-2 px-6">
+    <div class="max-w-5xl mx-auto flex items-end justify-between border-b border-slate-200 pb-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+          Diagnosis <span class="text-emerald-600">History</span>
+        </h1>
+        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1">
+          Total Records: <span class="text-slate-900">{{ diagnoses|length }}</span>
+        </p>
+      </div>
+
+      <a href="{% url 'diagnosis_home' %}"
+         class="text-xs font-bold text-emerald-600 hover:text-emerald-700 underline transition">
+        + New Diagnosis
+      </a>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="w-full px-4 pb-20">
+    <div class="max-w-5xl mx-auto mt-6">
+
+      {% if diagnoses %}
+        <div class="flex flex-col gap-4">
+
+          {% for diagnosis in diagnoses %}
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-200 transition overflow-hidden">
+
+            <div class="flex">
+
+              <!-- STATUS STRIP -->
+              <div class="w-1.5 shrink-0
+                {% if diagnosis.status == 'RESOLVED' %}bg-emerald-500
+                {% elif diagnosis.status == 'SPECIALIST' %}bg-red-500
+                {% else %}bg-amber-400{% endif %}">
+              </div>
+
+              <!-- CARD BODY -->
+              <div class="p-4 flex flex-col md:flex-row gap-4 w-full">
+
+                <!-- IMAGE -->
+                <div class="h-14 w-14 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
+                  {% if diagnosis.image %}
+                    <img src="{{ diagnosis.image.url }}" class="w-full h-full object-cover">
+                  {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-slate-300">
+                      <i class="fas fa-leaf text-lg"></i>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <!-- DATE -->
+                <div class="md:w-32 shrink-0">
+                  <p class="text-[10px] uppercase font-black text-slate-400 leading-none mb-1">
+                    {{ diagnosis.created_at|date:"d M Y" }}
+                  </p>
+                  <p class="text-xs font-bold text-slate-600 italic">
+                    {{ diagnosis.created_at|date:"h:i A" }}
+                  </p>
+                </div>
+
+                <!-- DETAILS -->
+                <div class="flex-1 min-w-0">
+                  <h2 class="text-lg font-extrabold text-slate-800 truncate">
+                    {{ diagnosis.disease.name|default:"Analysis Pending..." }}
+                  </h2>
+
+                  <div class="flex items-center gap-4 mt-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold text-slate-400 uppercase">Confidence</span>
+                      <span class="text-xs font-black
+                        {% if diagnosis.confidence > 80 %}text-emerald-600{% else %}text-slate-700{% endif %}">
+                        {{ diagnosis.confidence|default:"0"|floatformat:1 }}%
+                      </span>
+                    </div>
+
+                    <div class="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
+
+                    <span class="text-[10px] font-bold text-slate-500 uppercase italic">
+                      {{ diagnosis.status|title }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- ACTIONS (FIXED) -->
+                <div class="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto mt-2 md:mt-0">
+
+                  {% if diagnosis.status == "RESOLVED" %}
+                  <a href="{% url 'submit_treatment_feedback' diagnosis.id %}"
+                     class="h-9 px-4 flex items-center justify-center
+                            bg-blue-50 text-blue-700 text-xs font-bold rounded-lg
+                            hover:bg-blue-600 hover:text-white transition
+                            border border-blue-100 w-full sm:w-auto">
+                    <i class="fas fa-comment-dots mr-2"></i> Feedback
+                  </a>
+                  {% endif %}
+
+                  <a href="{% url 'diagnosis_chat' diagnosis.id %}"
+                     class="h-9 px-4 flex items-center justify-center
+                            bg-green-500 text-white text-xs font-bold rounded-lg
+                            hover:bg-emerald-700 shadow-md shadow-emerald-100 transition
+                            w-full sm:w-auto">
+                    <i class="fas fa-eye mr-2"></i> View Results
+                  </a>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+
+        </div>
+
+      {% else %}
+        <!-- EMPTY STATE -->
+        <div class="mt-20 text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200 max-w-2xl mx-auto">
+          <div class="text-4xl mb-3">🍃</div>
+          <h2 class="text-xl font-bold text-slate-800">No History Found</h2>
+          <p class="text-sm text-slate-500 max-w-xs mx-auto mt-2">
+            Your plant health records will appear here once you perform your first scan.
+          </p>
+          <a href="{% url 'diagnosis_home' %}"
+             class="mt-6 inline-block px-8 py-2.5 bg-emerald-600 text-white font-bold rounded-xl
+                    text-sm hover:bg-emerald-700 transition shadow-lg shadow-emerald-100">
+            Start First Scan
+          </a>
+        </div>
+      {% endif %}
+
+    </div>
+  </main>
+</div>
+
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "admin/adminbase.html" %}
+{% block content %}
+
+<style>
+    /* Professional Color Palette */
+    :root {
+        --bg-gray: #f4f7f9;
+        --border-color: #e3e8ee;
+        --text-main: #2d3748;
+        --accent-blue: #4a90e2;
+    }
+
+    .supervision-page {
+        background-color: var(--bg-gray);
+        min-height: 100vh;
+        padding: 40px 20px;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        color: var(--text-main);
+    }
+
+    .glass-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    /* Clean Table Styling */
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    .custom-table th {
+        background: #f8fafc;
+        padding: 16px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #718096;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .custom-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    /* Confidence Indicators */
+    .conf-pill {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+    .conf-low { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
+    .conf-ok { background: #f0fff4; color: #2f855a; border: 1px solid #9ae6b4; }
+
+    /* Action Form */
+    .action-area {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .admin-textarea {
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 13px;
+        resize: none;
+        height: 38px;
+        transition: all 0.2s;
+        width: 180px;
+    }
+    .admin-textarea:focus {
+        width: 250px;
+        border-color: var(--accent-blue);
+        outline: none;
+    }
+
+    .btn-approve { background: #38a169; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-reject { background: #e53e3e; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-approve:hover { background: #2f855a; }
+    .btn-reject:hover { background: #c53030; }
+
+</style>
+
+<div class="supervision-page">
+    
+    <div class="container-fluid">
+        <div class="page-header">
+            <div>
+                <h1 style="font-weight: 700; font-size: 1.75rem; margin: 0;">AI Supervision</h1>
+                <p style="color: #718096; margin-top: 5px;">Reviewing low-confidence model predictions</p>
+            </div>
+            
+            <form method="get" class="d-flex gap-2">
+                <select name="threshold" class="form-select form-select-sm" style="width: auto;">
+                    <option value="95" {% if threshold == "95" %}selected{% endif %}>Confidence < 95%</option>
+                    <option value="60" {% if threshold == "60" %}selected{% endif %}>Confidence < 60%</option>
+                </select>
+                <button class="btn btn-outline-secondary btn-sm">Filter</button>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>User/Patient</th>
+                        <th>Predicted Disease</th>
+                        <th>AI Confidence</th>
+                        <th>Status</th>
+                        <th>Action / Review Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in diagnoses %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">{{ d.user.username }}</div>
+                            <div style="font-size: 11px; color: #a0aec0;">ID: #{{ d.id }}</div>
+                        </td>
+                        <td>
+                            {% if d.disease %}
+                                <span style="color: #2d3748; font-weight: 500;">{{ d.disease.name }}</span>
+                            {% else %}
+                                <span style="color: #a0aec0; font-style: italic;">Clear / Negative</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="conf-pill {% if d.confidence < 0.75 %}conf-low{% else %}conf-ok{% endif %}">
+                                {{ d.confidence|floatformat:2 }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if d.review_status == "PENDING" %}
+                                <span style="color: #d69e2e; font-weight: 600; font-size: 0.85rem;">● Pending</span>
+                            {% elif d.review_status == "APPROVED" %}
+                                <span style="color: #38a169; font-weight: 600; font-size: 0.85rem;">● Approved</span>
+                            {% else %}
+                                <span style="color: #e53e3e; font-weight: 600; font-size: 0.85rem;">● Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if d.review_status == "PENDING" %}
+                                <form method="post" class="action-area">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="diagnosis_id" value="{{ d.id }}">
+                                    <textarea name="admin_note" class="admin-textarea" placeholder="Optional note..."></textarea>
+                                    <button name="action" value="approve" class="btn-approve">Approve</button>
+                                    <button name="action" value="reject" class="btn-reject">Reject</button>
+                                </form>
+                            {% else %}
+                                <div style="font-size: 0.85rem; color: #718096; max-width: 300px;">
+                                    <strong>Note:</strong> {{ d.admin_note|default:"No notes recorded." }}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 60px; color: #a0aec0;">
+                            <div style="font-size: 1.2rem;">Everything looks good!</div>
+                            <div>No pending reviews matching these criteria.</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

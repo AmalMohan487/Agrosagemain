@@ -1,0 +1,181 @@
+{% extends "admin/adminbase.html" %}
+{% block content %}
+
+<style>
+:root {
+    --danger: #dc2626;
+    --success: #059669;
+    --border-color: #e5e7eb;
+    --text-main: #111827;
+    --text-muted: #6b7280;
+}
+
+.rejected-container {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    padding: 24px;
+}
+
+.header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.title-area h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--danger);
+    margin: 0;
+}
+
+.count-pill {
+    background: #fef2f2;
+    color: var(--danger);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    border: 1px solid #fee2e2;
+}
+
+/* Grid */
+.rejected-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+.image-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.preview-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Form */
+.action-area {
+    padding: 12px;
+    background: #f9fafb;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.disease-select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+
+.move-btn {
+    width: 100%;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 9px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.move-btn:hover {
+    background: #4338ca;
+}
+
+/* Empty state */
+.empty-cleanup {
+    text-align: center;
+    padding: 60px;
+    background: #f0fdf4;
+    border: 2px dashed var(--success);
+    border-radius: 12px;
+    color: var(--success);
+}
+</style>
+
+
+<div class="rejected-container">
+
+<div class="header-flex">
+    <div class="title-area">
+        <h2>Rejected Repository</h2>
+        <p style="color: var(--text-muted); margin-top:4px;">
+            Review and re-categorize rejected samples.
+        </p>
+    </div>
+
+    <div class="count-pill">
+        {{ count }} Images Pending Review
+    </div>
+</div>
+
+
+{% if images %}
+
+<div class="rejected-grid">
+
+{% for img in images %}
+
+<div class="image-card">
+
+<img src="{{ img.url }}" class="preview-img">
+
+<div class="action-area">
+
+<span class="form-label">Reassign To:</span>
+
+<form method="POST" action="{% url 'move_rejected_image' %}">
+{% csrf_token %}
+
+<input type="hidden" name="image_name" value="{{ img.name }}">
+
+<select name="disease" class="disease-select">
+
+{% for d in diseases %}
+<option value="{{ d.name }}">
+{{ d.display_name }}
+</option>
+{% endfor %}
+
+</select>
+
+<button type="submit" class="move-btn">
+Move to Dataset
+</button>
+
+</form>
+
+</div>
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-cleanup">
+<h3>Inbox Zero!</h3>
+<p>No rejected images require attention.</p>
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

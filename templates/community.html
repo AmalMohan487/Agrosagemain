@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+  <!-- Community Section -->
+  <section class="container mx-auto py-10 px-4">
+    <h1 class="text-4xl font-extrabold text-green-800 text-center mb-8">Community Forum</h1>
+
+    <!-- Post Form -->
+    <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+      <h2 class="text-xl font-semibold text-green-700 mb-4">Share your thoughts or report a new disease</h2>
+      <form class="space-y-4">
+        <textarea 
+          class="w-full border border-green-300 rounded-lg p-4 focus:ring-2 focus:ring-green-500"
+          rows="4"
+          placeholder="Write something..."></textarea>
+        
+        <div class="flex items-center justify-between">
+          <input type="file" class="block text-sm text-green-600 file:mr-4 file:py-2 file:px-4
+                 file:rounded-full file:border-0
+                 file:text-sm file:font-semibold
+                 file:bg-green-100 file:text-green-700
+                 hover:file:bg-green-200">
+          <button type="submit" class="bg-green-700 text-white py-2 px-6 rounded-lg hover:bg-green-800 transition shadow">
+            Post
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="space-y-6">
+      <!-- Post Card -->
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex items-center space-x-4 mb-3">
+          <div class="w-10 h-10 rounded-full bg-green-200 flex items-center justify-center font-bold text-green-800">A</div>
+          <h3 class="font-semibold text-green-800">Amal Mohan <span class="text-sm text-gray-500">· 2h ago</span></h3>
+        </div>
+        <p class="text-gray-700">I noticed unusual yellow spots on my tomato plants. Has anyone experienced this before?</p>
+        <img src="https://via.placeholder.com/400x200" alt="Disease Image" class="mt-4 rounded-lg">
+        <div class="flex items-center space-x-6 mt-4 text-green-700">
+          <button class="hover:underline">👍 Like</button>
+          <button class="hover:underline">💬 Comment</button>
+        </div>
+      </div>
+
+      <!-- Another Post -->
+      <div class="bg-white p-6 rounded-xl shadow-md">
+        <div class="flex items-center space-x-4 mb-3">
+          <div class="w-10 h-10 rounded-full bg-green-200 flex items-center justify-center font-bold text-green-800">S</div>
+          <h3 class="font-semibold text-green-800">Sneha <span class="text-sm text-gray-500">· 1 day ago</span></h3>
+        </div>
+        <p class="text-gray-700">Powdery mildew spreading quickly on my cucumbers! Any remedies?</p>
+        <div class="flex items-center space-x-6 mt-4 text-green-700">
+          <button class="hover:underline">👍 Like</button>
+          <button class="hover:underline">💬 Comment</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endblock  %}
+</body>
+</html>

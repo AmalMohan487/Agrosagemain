@@ -1,0 +1,15 @@
+/* General Body Styles */
+body {
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Footer stays at bottom */
+  .footer {
+    margin-bottom: 0%;
+    text-align: center;
+    padding: 1rem;
+    background-color: #166534; /* Tailwind green-700 */
+    color: white;
+  }
+  

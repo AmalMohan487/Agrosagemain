@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Prediction Result</h2>
+    <div class="alert alert-success">
+        <h4>Predicted Disease: {{ label }}</h4>
+        <p>Confidence: {{ confidence }}%</p>
+    </div>
+    <a href="{% url 'predict_view' %}" class="btn btn-primary">Predict Another Image</a>
+</div>
+{% endblock %}

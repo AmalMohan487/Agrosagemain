@@ -1,0 +1,141 @@
+{% extends 'admin/adminbase.html' %}
+
+{% block content %}
+<style>
+    .analytics-wrapper {
+        padding: 1.5rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 1.25rem 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.25rem;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Fixed Missing Icon Background Colors */
+    .bg-indigo-soft { background-color: #eef2ff; color: #4f46e5; }
+    .bg-blue-soft { background-color: #eff6ff; color: #2563eb; }
+    .bg-green-soft { background-color: #f0fdf4; color: #16a34a; }
+    .bg-orange-soft { background-color: #fff7ed; color: #ea580c; }
+    .bg-pink-soft { background-color: #fdf2f8; color: #db2777; }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+        .main-grid { grid-template-columns: 2fr 1fr; }
+    }
+
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #f1f5f9;
+    }
+</style>
+
+<div class="analytics-wrapper">
+    <div class="dashboard-header">
+        <h2 class="text-white font-bold text-lg"><i class="fas fa-chart-pie mr-2 text-indigo-400"></i> Analytics Overview</h2>
+        <div class="bg-white/10 px-3 py-1 rounded-full text-xs text-white border border-white/20">
+            {% now "j M, Y" %}
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon bg-indigo-soft"><i class="fas fa-users"></i></div>
+            <div class="stat-title text-[10px] font-bold text-slate-400 uppercase">Total Users</div>
+            <div class="text-2xl font-black text-slate-800">{{ total_users }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-blue-soft"><i class="fas fa-microscope"></i></div>
+            <div class="stat-title text-[10px] font-bold text-slate-400 uppercase">Diagnoses</div>
+            <div class="text-2xl font-black text-slate-800">{{ total_diagnoses }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-green-soft"><i class="fas fa-check-double"></i></div>
+            <div class="stat-title text-[10px] font-bold text-slate-400 uppercase">Completed</div>
+            <div class="text-2xl font-black text-slate-800">{{ diagnosed_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-orange-soft"><i class="fas fa-clock"></i></div>
+            <div class="stat-title text-[10px] font-bold text-slate-400 uppercase">Pending</div>
+            <div class="text-2xl font-black text-orange-600">{{ pending_count }}</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="section-card">
+            <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-virus text-indigo-500"></i> Most Frequent Diseases
+            </h4>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-[10px] text-slate-400 uppercase border-b border-slate-50">
+                            <th class="pb-3">Species/Disease Name</th>
+                            <th class="pb-3 text-right">Volume</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for item in top_diseases %}
+                        <tr>
+                            <td class="py-3 font-semibold text-slate-700 text-sm">{{ item.name }}</td>
+                            <td class="py-3">
+                                <div class="flex items-center justify-end gap-3">
+                                    <span class="text-xs font-bold text-slate-600">{{ item.count }}</span>
+                                    <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-indigo-500" style="width: {{ item.percentage }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="py-4 text-center text-slate-400 text-sm">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

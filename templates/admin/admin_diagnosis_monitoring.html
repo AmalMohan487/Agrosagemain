@@ -1,0 +1,196 @@
+{% extends "admin/adminbase.html" %}
+{% block content %}
+
+<style>
+/* 1. Master Container Fix */
+.monitoring-wrapper {
+    display: flex;
+    flex-direction: column;
+    /* This calculation ensures the component fits perfectly on one screen */
+    height: calc(100vh - 140px); 
+    font-family: 'Inter', sans-serif;
+    padding: 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-shrink: 0; /* Prevents header from squishing */
+}
+
+/* 2. THE SCROLLER FIX: Table Container */
+.table-scroll-container {
+    flex-grow: 1; /* Takes up remaining vertical space */
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    overflow-y: auto; /* Internal scrolling only */
+    position: relative;
+}
+
+/* Professional Custom Scrollbar */
+.table-scroll-container::-webkit-scrollbar {
+    width: 6px;
+}
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* 3. Sticky Table Header */
+.custom-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #1e293b; /* Slate-800 for better contrast */
+    color: #ffffff;
+}
+
+.custom-table th {
+    padding: 14px 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-align: left;
+}
+
+.custom-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+.custom-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* UI Elements */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.status-approved { background: #dcfce7; color: #166534; }
+.status-pending { background: #fef9c3; color: #854d0e; }
+.status-rejected { background: #fee2e2; color: #991b1b; }
+
+.img-item {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+}
+
+.btn-open {
+    background: #4f46e5;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.btn-open:hover { background: #4338ca; }
+</style>
+
+<div class="monitoring-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Diagnosis Monitoring</h2>
+            <p class="text-slate-500 text-xs font-medium">Reviewing AI-User Consultation History</p>
+        </div>
+        <div class="bg-slate-100 px-3 py-1 rounded-full text-slate-600 font-bold text-xs border border-slate-200">
+            {{ diagnoses.count }} Records Total
+        </div>
+    </div>
+
+    <div class="table-scroll-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>User / Client</th>
+                    <th>Diagnosis Result</th>
+                    <th>Audit Status</th>
+                    <th>Timestamp</th>
+                    <th>Input Media</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for diagnosis in diagnoses %}
+                <tr>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-500 border text-xs">
+                                {{ diagnosis.user.username|slice:":1"|upper }}
+                            </div>
+                            <span class="font-bold text-slate-700">{{ diagnosis.user.username }}</span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="font-medium text-slate-600">
+                            {% if diagnosis.disease %}{{ diagnosis.disease.name }}{% else %}Scan Negative{% endif %}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if diagnosis.admin_review_status == "APPROVED" %}
+                            <span class="status-badge status-approved">Approved</span>
+                        {% elif diagnosis.admin_review_status == "REJECTED" %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                        {% else %}
+                            <span class="status-badge status-pending">Pending Review</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-slate-500">
+                        <div class="font-bold text-[11px]">{{ diagnosis.created_at|date:"d M Y" }}</div>
+                        <div class="text-[10px] uppercase opacity-60">{{ diagnosis.created_at|time:"h:i A" }}</div>
+                    </td>
+
+                    <td>
+                        {% if diagnosis.image %}
+                            <img src="{{ diagnosis.image.url }}" class="img-item shadow-sm" alt="Leaf scan">
+                        {% else %}
+                            <span class="text-[10px] text-slate-300 italic">No Media</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="text-align:right;">
+                        <a href="{% url 'admin_diagnosis_detail' diagnosis.id %}" class="btn-open">
+                            View Chat
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-20 text-slate-400 font-medium italic">
+                        No active consultation logs found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

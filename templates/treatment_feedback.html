@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto p-8 bg-white rounded-2xl shadow">
+
+  <h2 class="text-2xl font-bold mb-4 text-slate-800">
+    Treatment Feedback
+  </h2>
+
+  <p class="text-sm text-slate-500 mb-6">
+    Diagnosis: <strong>{{ diagnosis.disease.name }}</strong>
+  </p>
+
+  <form method="POST" class="space-y-4">
+    {% csrf_token %}
+
+    <select name="treatment_type" required class="w-full p-2 border rounded">
+      <option value="">Treatment Type</option>
+      <option value="herbal">Herbal</option>
+      <option value="chemical">Chemical</option>
+    </select>
+
+    <input
+      type="text"
+      name="remedy_name"
+      placeholder="Remedy Name"
+      required
+      class="w-full p-2 border rounded"
+    >
+
+    <select name="effectiveness" required class="w-full p-2 border rounded">
+      <option value="">Effectiveness</option>
+      <option value="effective">Effective</option>
+      <option value="partial">Partially Effective</option>
+      <option value="ineffective">Ineffective</option>
+    </select>
+
+    <textarea
+      name="comments"
+      placeholder="Optional comments..."
+      class="w-full p-2 border rounded"
+    ></textarea>
+
+    <button class="w-full bg-emerald-600 text-white py-2 rounded hover:bg-emerald-700">
+      Submit Feedback
+    </button>
+
+  </form>
+
+</div>
+
+{% endblock %}

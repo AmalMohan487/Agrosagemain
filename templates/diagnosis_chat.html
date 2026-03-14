@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrosage AI | Clinical Diagnosis</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top right, #f0fdf4 0%, #ffffff 100%);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Message Bubbles - Fixed Widths */
+        .chat-bubble {
+            max-width: 75%; /* Prevents the long single line */
+            padding: 1rem 1.25rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            word-wrap: break-word;
+        }
+
+        .bot-bubble {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px 20px 20px 20px;
+            align-self: flex-start;
+        }
+
+        .user-bubble {
+            background: #15803d; 
+            color: white;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 10px 15px -3px rgba(21, 128, 61, 0.2);
+            align-self: flex-end;
+        }
+
+        /* BIGGER ACTION BUTTONS */
+        .quick-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1.75rem; /* Increased size */
+            background: #ffffff;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #15803d;
+            color: #15803d;
+        }
+
+        .btn-chemical:hover { border-color: #ef4444; color: #ef4444; background: #fef2f2; }
+        .btn-herbal:hover { border-color: #15803d; color: #15803d; background: #f0fdf4; }
+
+        /* INPUT CONSOLE */
+        .console-container {
+            background: transparent;
+            padding: 20px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .pill-input-group {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9999px;
+            padding: 6px 6px 6px 24px;
+            max-width: 850px;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .pill-input-group:focus-within {
+            border-color: #15803d;
+            box-shadow: 0 10px 30px -5px rgba(21, 128, 61, 0.15);
+        }
+
+        #chat-window::-webkit-scrollbar { width: 4px; }
+        #chat-window::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+
+<body>
+
+<nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 h-16 shrink-0 flex items-center z-50">
+    <div class="container mx-auto px-6 flex justify-between items-center">
+        <div class="flex items-center gap-2 text-2xl font-black text-green-800 tracking-tight">
+            <span class="text-3xl">🌱</span> Agrosage
+        </div>
+        <div class="flex items-center gap-8 text-sm font-bold text-slate-500">
+            <a href="{% url 'index' %}" class="hover:text-green-700">Home</a>
+            <a href="{% url 'diagnosis_home' %}" class="text-green-700">Diagnosis</a>
+            <a href="{% url 'history' %}" class="hover:text-green-700">History</a>
+            <a href="{% url 'SignOut' %}" class="text-slate-400 hover:text-red-500 transition-colors"><i class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </div>
+</nav>
+
+<div id="chat-window" class="flex-1 overflow-y-auto px-6 py-10">
+    <div class="max-w-3xl mx-auto flex flex-col space-y-8">
+        
+        {% for message in messages %}
+        <div class="flex flex-col {% if message.sender == 'bot' %}items-start{% else %}items-end{% endif %}">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">
+                {% if message.sender == 'bot' %}AI Intelligence{% else %}Operator{% endif %}
+            </span>
+            <div class="chat-bubble {% if message.sender == 'bot' %}bot-bubble{% else %}user-bubble{% endif %}">
+                <p class="whitespace-pre-line">{{ message.text }}</p>
+                {% if message.image %}
+                <div class="mt-4 rounded-xl overflow-hidden border-2 border-white shadow-md">
+                    <img src="{{ message.image.url }}" class="w-full max-h-80 object-cover">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div id="loading-indicator" class="hidden flex flex-col items-start">
+            <div class="bot-bubble px-6 py-4 flex gap-2 items-center border-green-100">
+                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-[10px] font-black text-green-700 uppercase tracking-widest">Processing...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="console-container">
+    <div class="max-w-4xl mx-auto space-y-6">
+        
+        {% if diagnosis.status == "ACTIVE" %}
+        <div class="flex flex-wrap gap-4 justify-center">
+            <button type="button" onclick="handleQuickSend('1')" class="quick-btn btn-chemical">
+                <i class="fas fa-flask"></i> Chemical
+            </button>
+            <button type="button" onclick="handleQuickSend('2')" class="quick-btn btn-herbal">
+                <i class="fas fa-leaf"></i> Herbal
+            </button>
+            <button type="button" onclick="handleQuickSend('yes')" class="quick-btn">
+                <i class="fas fa-check"></i> Yes
+            </button>
+            <button type="button" onclick="handleQuickSend('no')" class="quick-btn">
+                <i class="fas fa-times"></i> No
+            </button>
+        </div>
+        {% endif %}
+
+        <form method="POST" id="chat-form" action="{% url 'diagnosis_chat' diagnosis.id %}" class="pill-input-group">
+            {% csrf_token %}
+            <input type="hidden" name="message" id="chat-message-input">
+            
+            <input type="text" id="manual-text" placeholder="Describe symptoms or ask follow-up..." 
+                   class="flex-1 bg-transparent px-4 py-3 text-sm font-semibold outline-none" autocomplete="off">
+
+            <button type="submit" id="submit-btn" class="w-12 h-12 bg-green-700 text-white rounded-full flex items-center justify-center hover:bg-green-800 transition-all shadow-lg shadow-green-200">
+                <i class="fas fa-arrow-up"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const chatWin = document.getElementById("chat-window");
+    const chatForm = document.getElementById("chat-form");
+    const manualInput = document.getElementById("manual-text");
+    const hiddenInput = document.getElementById("chat-message-input");
+
+    function scrollToBottom() {
+        if (chatWin) chatWin.scrollTop = chatWin.scrollHeight;
+    }
+
+    window.onload = scrollToBottom;
+
+    function handleQuickSend(value) {
+        if (!chatForm) return;
+        hiddenInput.value = value;
+        document.getElementById("loading-indicator").classList.remove("hidden");
+        scrollToBottom();
+        chatForm.submit();
+    }
+
+    chatForm?.addEventListener("submit", e => {
+        const text = manualInput.value.trim();
+        if (!text && !hiddenInput.value) {
+            e.preventDefault();
+            return;
+        }
+        if (text) hiddenInput.value = text;
+        document.getElementById("loading-indicator").classList.remove("hidden");
+        scrollToBottom();
+    });
+</script>
+
+</body>
+</html>

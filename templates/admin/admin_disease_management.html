@@ -1,0 +1,214 @@
+{% extends 'admin/adminbase.html' %}
+{% block content %}
+
+<style>
+    /* Content Area Refinements */
+    .main-viewport {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Table Styling */
+    .registry-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .registry-table thead th {
+        background: #f1f5f9;
+        text-transform: uppercase;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        padding: 12px 24px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .registry-row {
+        transition: all 0.2s ease;
+    }
+
+    .registry-row:hover {
+        background-color: #f8fafc;
+        transform: scale(1.002);
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+        border: 1px solid #e2e8f0;
+        background: white;
+    }
+
+    .line-clamp-custom {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+<div class="px-6 lg:px-8 pt-2 lg:pt-4 bg-slate-50 min-h-screen main-viewport">
+    
+    <div class="max-w-7xl mx-auto mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">
+                <i class="fas fa-database"></i> <span>Core Registry</span>
+                <i class="fas fa-chevron-right text-[8px]"></i>
+                <span class="text-emerald-600">Pathogen Intelligence</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Disease Management</h1>
+            <p class="text-[11px] text-slate-500 font-medium">Audit and configure the global plant pathology database.</p>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="bg-white border border-slate-200 px-4 py-2 rounded-2xl shadow-sm flex items-center gap-3">
+                <div class="text-right">
+                    <p class="text-[8px] font-black text-slate-400 uppercase leading-none">Registered</p>
+                    <p class="text-lg font-black text-slate-900 leading-none mt-1">{{ diseases|length }}</p>
+                </div>
+                <div class="w-px h-6 bg-slate-100"></div>
+                <div class="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 text-xs">
+                    <i class="fas fa-microscope"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="max-w-7xl mx-auto mb-4">
+        {% for message in messages %}
+        <div class="flex items-center gap-3 px-4 py-2 rounded-xl border text-xs font-bold animate-in slide-in-from-top-2
+            {% if message.tags == 'error' %}bg-red-50 border-red-100 text-red-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">
+            <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-4">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 sticky top-4">
+                <div class="flex items-center gap-2 mb-4 text-emerald-700">
+                    <i class="fas fa-plus-circle text-sm"></i>
+                    <h2 class="text-lg font-bold">Add Disease</h2>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-3">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1 tracking-wider">Disease Name</label>
+                        <input type="text" name="name" placeholder="Name..." required
+                            class="w-full p-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1 tracking-wider">English Explanation</label>
+                        <textarea name="explanation_en" rows="2" placeholder="Symptoms..." required
+                            class="w-full p-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1 tracking-wider">Herbal</label>
+                            <textarea name="herbal_remedies" rows="2" placeholder="Remedies..." required
+                                class="w-full p-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1 tracking-wider">Chemical</label>
+                            <textarea name="chemical_remedies" rows="2" placeholder="Chemicals..." required
+                                class="w-full p-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"></textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1 tracking-wider">Reference Image</label>
+                        <input type="file" name="image" class="w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-emerald-50 file:text-emerald-700 cursor-pointer">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow-md transition-all active:scale-[0.98]">
+                        Save Disease
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-[11px] font-black text-slate-800 uppercase tracking-widest">Active Registry</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">Live Database</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full registry-table">
+                        <thead>
+                            <tr>
+                                <th class="text-left">Identification</th>
+                                <th class="text-left">Clinical Overview</th>
+                                <th class="text-center">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for disease in diseases %}
+                            <tr class="registry-row group">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="h-12 w-12 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex-shrink-0 shadow-sm">
+                                            {% if disease.image %}
+                                                <img src="{{ disease.image.url }}" class="w-full h-full object-cover transition-transform group-hover:scale-110">
+                                            {% else %}
+                                                <div class="w-full h-full flex items-center justify-center text-slate-300">
+                                                    <i class="fas fa-leaf text-lg"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-black text-slate-900 leading-tight">{{ disease.name }}</p>
+                                            <p class="text-[9px] font-bold text-emerald-600 uppercase mt-1 tracking-tighter">Verified Entry</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-xs text-slate-500 leading-relaxed line-clamp-custom max-w-sm">
+                                        {{ disease.explanation_en }}
+                                    </p>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <div class="flex justify-center items-center gap-2">
+                                        <a href="{% url 'edit_disease' disease.id %}" 
+                                           class="action-btn text-slate-400 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition-all">
+                                            <i class="fas fa-pen text-[10px]"></i>
+                                        </a>
+                                        <a href="{% url 'delete_disease' disease.id %}" 
+                                           class="action-btn text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-all">
+                                            <i class="fas fa-trash-alt text-[10px]"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

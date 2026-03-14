@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agrosage | Unified Registration</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+body{
+font-family:'Plus Jakarta Sans',sans-serif;
+background: radial-gradient(circle at top right,#f0fdf4 0%,#ffffff 100%);
+}
+
+input[type="text"],input[type="email"],input[type="password"]{
+width:100%;
+padding:12px 16px;
+background:#f8fafc;
+border:1.5px solid #e2e8f0;
+border-radius:14px;
+font-size:0.9rem;
+transition:all .2s;
+}
+
+input:focus{
+outline:none;
+border-color:#10b981;
+background:#fff;
+box-shadow:0 0 0 4px rgba(16,185,129,0.08);
+}
+
+.validation-item{
+display:flex;
+align-items:center;
+gap:8px;
+font-size:.75rem;
+font-weight:600;
+color:#94a3b8;
+transition:.3s;
+}
+
+.validation-item.valid{
+color:#10b981;
+}
+
+.validation-item.valid i{
+transform:scale(1.2);
+}
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 h-16 flex items-center shrink-0 z-50">
+<div class="container mx-auto px-6 flex justify-between items-center">
+<div class="flex items-center gap-2 text-2xl font-black text-green-800 tracking-tight">
+<span class="text-3xl">🌱</span> Agrosage
+</div>
+
+<a href="{% url 'SignIn' %}" class="text-sm font-bold text-slate-500 hover:text-green-700 transition">
+Already have an account? <span class="text-green-700 ml-1">Login</span>
+</a>
+</div>
+</nav>
+
+<main class="flex-1 flex items-center justify-center p-6">
+
+<div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+<div class="lg:col-span-5 flex flex-col justify-center space-y-6 p-4">
+
+<div class="w-12 h-12 bg-green-700 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-green-200">
+<i class="fas fa-user-plus"></i>
+</div>
+
+<h1 class="text-4xl font-extrabold text-slate-900 tracking-tighter leading-tight">
+Start your journey with <br>
+<span class="text-green-600">Agricultural Intelligence.</span>
+</h1>
+
+<p class="text-slate-500 leading-relaxed font-medium">
+Create a secure account to track your plant health history, get personalized remedies, and join our community of expert farmers.
+</p>
+
+<div class="bg-white/50 border border-slate-200 rounded-2xl p-6 space-y-3 shadow-sm">
+
+<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Security Protocol</p>
+
+<div id="check-length" class="validation-item"><i class="fas fa-circle-check"></i> 8+ Characters</div>
+<div id="check-upper" class="validation-item"><i class="fas fa-circle-check"></i> One Uppercase Letter</div>
+<div id="check-number" class="validation-item"><i class="fas fa-circle-check"></i> One Numerical Value</div>
+<div id="check-special" class="validation-item"><i class="fas fa-circle-check"></i> One Special Character</div>
+<div id="check-match" class="validation-item"><i class="fas fa-circle-check"></i> Passwords Match</div>
+
+</div>
+</div>
+
+<div class="lg:col-span-7">
+
+<div class="bg-white border border-slate-200 rounded-[2rem] p-8 md:p-12 shadow-2xl">
+
+<form method="POST" id="registerForm" class="space-y-5">
+
+{% csrf_token %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+<div class="space-y-1">
+
+<label class="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-wider">Username</label>
+
+{{ form.username }}
+
+<div id="usernameMessage" class="text-xs font-semibold mt-1"></div>
+
+</div>
+
+<div class="space-y-1">
+
+<label class="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-wider">Email Address</label>
+
+{{ form.email }}
+
+</div>
+
+</div>
+
+<div class="space-y-1">
+
+<label class="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-wider">Create Password</label>
+
+{{ form.password1 }}
+
+</div>
+
+<div class="space-y-1">
+
+<label class="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-wider">Confirm Password</label>
+
+{{ form.password2 }}
+
+</div>
+
+<div class="pt-4">
+
+<button id="registerBtn" type="submit" disabled
+class="w-full bg-slate-200 text-slate-400 py-4 rounded-2xl font-black uppercase tracking-widest text-sm cursor-not-allowed transition-all duration-300 shadow-lg">
+
+Create Secure Account
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+<footer class="py-8 text-center text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">
+
+© 2026 Agrosage AI • Production Environment 4.0
+
+</footer>
+
+<script>
+
+/* Password Validation */
+
+const p1=document.getElementById("id_password1");
+const p2=document.getElementById("id_password2");
+const btn=document.getElementById("registerBtn");
+
+const checks={
+length:document.getElementById("check-length"),
+upper:document.getElementById("check-upper"),
+number:document.getElementById("check-number"),
+special:document.getElementById("check-special"),
+match:document.getElementById("check-match")
+};
+
+function validate(){
+
+const val=p1.value;
+const confirmVal=p2.value;
+
+const isLength=val.length>=8;
+const isUpper=/[A-Z]/.test(val);
+const isNumber=/[0-9]/.test(val);
+const isSpecial=/[!@#$%^&*]/.test(val);
+const isMatch=val.length>0 && val===confirmVal;
+
+toggleCheck(checks.length,isLength);
+toggleCheck(checks.upper,isUpper);
+toggleCheck(checks.number,isNumber);
+toggleCheck(checks.special,isSpecial);
+toggleCheck(checks.match,isMatch);
+
+const allValid=isLength && isUpper && isNumber && isSpecial && isMatch;
+
+if(allValid){
+btn.disabled=false;
+btn.className="w-full bg-green-700 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-green-800 transition-all shadow-xl shadow-green-200 hover:-translate-y-1 cursor-pointer";
+}else{
+btn.disabled=true;
+btn.className="w-full bg-slate-200 text-slate-400 py-4 rounded-2xl font-black uppercase tracking-widest text-sm cursor-not-allowed";
+}
+
+}
+
+function toggleCheck(el,isValid){
+
+if(isValid){
+el.classList.add('valid');
+el.querySelector('i').className="fas fa-check-circle";
+}else{
+el.classList.remove('valid');
+el.querySelector('i').className="fas fa-circle-check";
+}
+
+}
+
+p1.addEventListener("input",validate);
+p2.addEventListener("input",validate);
+
+
+/* Username Validation */
+
+const usernameInput=document.getElementById("id_username");
+const usernameMsg=document.getElementById("usernameMessage");
+
+
+usernameInput.addEventListener("input",function(){
+
+/* Remove numbers and special characters */
+
+this.value=this.value.replace(/[^A-Za-z]/g,'');
+
+const username=this.value;
+
+if(username.length<3){
+usernameMsg.innerHTML="";
+return;
+}
+
+/* AJAX username check */
+
+fetch(`/check-username/?username=${username}`)
+
+.then(response=>response.json())
+
+.then(data=>{
+
+if(data.exists){
+
+usernameMsg.innerHTML="Username already taken";
+usernameMsg.style.color="red";
+
+}else{
+
+usernameMsg.innerHTML="Username available";
+usernameMsg.style.color="green";
+
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

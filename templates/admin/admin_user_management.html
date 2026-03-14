@@ -1,0 +1,109 @@
+{% extends 'admin/adminbase.html' %}
+
+{% block content %}
+<div class="p-4 lg:p-6 w-full max-w-7xl mx-auto">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 leading-tight">User Management</h1>
+      <p class="text-xs text-slate-500">Access control and account status</p>
+    </div>
+
+    <form method="GET" class="relative w-full sm:w-72">
+      <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input
+        type="text"
+        name="search"
+        value="{{ request.GET.search|default:'' }}"
+        placeholder="Search name or email..."
+        class="w-full pl-9 pr-4 py-1.5 text-sm rounded-lg border border-slate-200 
+               focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white transition-all"
+      >
+    </form>
+  </div>
+
+
+
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">ID</th>
+            <th class="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">User Details</th>
+            <th class="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          {% for user in users %}
+          <tr class="hover:bg-slate-50/50 transition-colors">
+            
+            <td class="px-6 py-3 text-xs text-slate-400 font-mono">#{{ user.id }}</td>
+
+            <td class="px-6 py-3">
+              <div class="flex items-center gap-3">
+                <div class="h-8 w-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shadow-sm shrink-0">
+                  {{ user.username|slice:":1"|upper }}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-800 truncate">{{ user.username }}</div>
+                  <div class="text-[11px] text-slate-500 truncate">{{ user.email|default:"No email" }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td class="px-6 py-3">
+              {% if user.is_active %}
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                  Active
+                </span>
+              {% else %}
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">
+                  Inactive
+                </span>
+              {% endif %}
+            </td>
+
+            <td class="px-6 py-3 text-right">
+              <div class="flex justify-end items-center gap-1.5">
+                <form method="POST" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_active">
+                  <input type="hidden" name="user_id" value="{{ user.id }}">
+                  <button type="submit" 
+                    class="h-7 w-7 flex items-center justify-center rounded-md border transition-all
+                    {% if user.is_active %} border-amber-200 text-amber-600 bg-amber-50 hover:bg-amber-100 
+                    {% else %} border-emerald-200 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 {% endif %}"
+                    title="Toggle Status">
+                    <i class="fas {% if user.is_active %}fa-user-slash{% else %}fa-user-check{% endif %} text-[10px]"></i>
+                  </button>
+                </form>
+
+                <form method="POST" class="m-0" onsubmit="return confirm('Delete user?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="user_id" value="{{ user.id }}">
+                  <button type="submit" 
+                    class="h-7 w-7 flex items-center justify-center rounded-md bg-red-50 text-red-500 border border-red-100 hover:bg-red-500 hover:text-white transition-all"
+                    title="Delete User">
+                    <i class="fas fa-trash text-[10px]"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="py-12 text-center">
+              <p class="text-sm text-slate-400">No users match your search.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

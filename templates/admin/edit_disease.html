@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agrosage | Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+    
+    /* Refined Form Styles */
+    .form-input-clean {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 14px 18px;
+        transition: all 0.2s ease;
+        background-color: #ffffff;
+        font-size: 0.95rem;
+        color: #1e293b;
+    }
+
+    .form-input-clean:focus {
+        outline: none;
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .label-heading {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #64748b;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .glass-card-static {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+  </style>
+</head>
+
+<body class="bg-[#f8fafc] flex h-screen overflow-hidden">
+
+  <aside class="w-64 bg-emerald-950 text-white flex flex-col h-full shrink-0 shadow-2xl z-20">
+    <div class="p-6 text-2xl font-bold border-b border-emerald-900/50 flex items-center gap-3">
+      <span class="text-3xl">🌱</span> Agrosage
+    </div>
+    <nav class="flex-grow p-4 space-y-2 mt-4">
+      <a href="{% url 'adminindex' %}" class="flex items-center space-x-3 p-3 rounded-xl bg-emerald-800/50 text-white border border-emerald-700/50">
+        <i class="fas fa-chart-pie w-5"></i> <span class="font-medium">Dashboard</span>
+      </a>
+      <a href="{% url 'admin_user_management' %}" class="flex items-center space-x-3 p-3 rounded-xl text-emerald-100 hover:bg-emerald-800/30 transition">
+        <i class="fas fa-users w-5"></i> <span class="font-medium">Users</span>
+      </a>
+      <a href="{% url 'admin_disease_management' %}" class="flex items-center space-x-3 p-3 rounded-xl text-emerald-100 hover:bg-emerald-800/30 transition">
+        <i class="fas fa-microscope w-5"></i> <span class="font-medium">Diseases</span>
+      </a>
+      <a href="{% url 'admin_analytics' %}" class="flex items-center space-x-3 p-3 rounded-xl text-emerald-100 hover:bg-emerald-800/30 transition">
+        <i class="fas fa-chart-line w-5"></i> <span class="font-medium">Analytics</span>
+      </a>
+      <a href="{% url 'admin_dataset_overview' %}" class="flex items-center space-x-3 p-3 rounded-xl text-emerald-100 hover:bg-emerald-800/30 transition">
+        <i class="fas fa-database w-5 text-indigo-400"></i> <span class="font-medium">Dataset</span>
+      </a>
+    </nav>
+    <div class="p-4 border-t border-emerald-900/50">
+      <a href="{% url 'SignOut' %}" class="flex items-center space-x-3 p-3 rounded-xl text-emerald-300 hover:bg-red-500/10 hover:text-red-400 transition">
+        <i class="fas fa-sign-out-alt"></i> <span class="font-medium">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="flex-grow flex flex-col min-w-0">
+    <header class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-8 shrink-0 z-10">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Admin Control Center</h2>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">System Operational</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="h-8 w-px bg-slate-200 mx-2"></div>
+        <div class="text-right">
+          <p class="text-sm font-extrabold text-slate-800">System Admin</p>
+          <p class="text-[9px] font-black text-emerald-500 uppercase tracking-tighter">Superuser Account</p>
+        </div>
+        <div class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white rounded-xl flex items-center justify-center font-bold shadow-lg shadow-emerald-200 border-2 border-white">
+          A
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-grow overflow-y-auto custom-scrollbar p-8">
+        <div class="max-w-5xl mx-auto">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Edit Disease Profile</h1>
+                    <p class="text-slate-500 mt-1">Configure diagnostic data for <span class="text-emerald-600 font-bold italic">{{ disease.name|default:"New Pathogen" }}</span></p>
+                </div>
+                <a href="{% url 'admin_disease_management' %}" class="flex items-center gap-2 text-slate-400 hover:text-emerald-600 font-bold text-sm transition-colors">
+                    <i class="fas fa-arrow-left"></i> Back to Database
+                </a>
+            </div>
+
+            <div class="glass-card-static p-8 lg:p-10">
+                <form method="POST" enctype="multipart/form-data" class="space-y-10">
+                    {% csrf_token %}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div>
+                                <label class="label-heading" for="name">Identification Name</label>
+                                <input type="text" id="name" name="name" value="{{ disease.name }}" class="form-input-clean font-semibold" required>
+                            </div>
+
+                            <div>
+                                <label class="label-heading" for="explanation_en">Clinical Explanation</label>
+                                <textarea id="explanation_en" name="explanation_en" rows="8" class="form-input-clean resize-none leading-relaxed">{{ disease.explanation_en }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <label class="label-heading">Diagnostic Reference</label>
+                            <div class="bg-slate-50 rounded-3xl p-5 border border-slate-100 text-center">
+                                {% if disease.image %}
+                                <div class="mb-5">
+                                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">Live Database Image</p>
+                                    <img src="{{ disease.image.url }}" class="w-full h-48 object-cover rounded-2xl shadow-md border-4 border-white mx-auto">
+                                </div>
+                                {% endif %}
+                                
+                                <div class="relative group cursor-pointer">
+                                    <input type="file" name="image" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this)">
+                                    <div class="border-2 border-dashed border-slate-300 group-hover:border-emerald-500 rounded-2xl py-6 bg-white transition-all">
+                                        <i class="fas fa-camera text-slate-300 group-hover:text-emerald-500 text-xl mb-2"></i>
+                                        <p id="file-label" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Replace reference</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-slate-100"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="label-heading flex items-center gap-2">
+                                <i class="fas fa-leaf text-emerald-500"></i> Biological Remedies
+                            </label>
+                            <textarea name="herbal_remedies" rows="5" class="form-input-clean border-emerald-50 bg-emerald-50/20 focus:bg-white"
+                            >{% if disease.herbal_remedies %}{% for r in disease.herbal_remedies %}{{ r }}{% if not forloop.last %}&#10;{% endif %}{% endfor %}{% endif %}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="label-heading flex items-center gap-2">
+                                <i class="fas fa-flask text-blue-500"></i> Chemical Solutions
+                            </label>
+                            <textarea name="chemical_remedies" rows="5" class="form-input-clean border-blue-50 bg-blue-50/20 focus:bg-white"
+                            >{% if disease.chemical_remedies %}{% for r in disease.chemical_remedies %}{{ r }}{% if not forloop.last %}&#10;{% endif %}{% endfor %}{% endif %}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex flex-col sm:flex-row gap-4">
+                        <button type="submit" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-black py-5 rounded-2xl shadow-xl shadow-emerald-200 transition-all hover:-translate-y-1 active:scale-[0.98] flex items-center justify-center gap-3 tracking-wider">
+                            <i class="fas fa-save"></i> UPDATE DATABASE ENTRY
+                        </button>
+                        <a href="{% url 'admin_disease_management' %}" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold py-5 rounded-2xl transition-colors text-center flex items-center justify-center">
+                            Discard
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+            <footer class="mt-12 mb-8 text-center text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">
+                &copy; 2026 Agrosage AI &bull; Disease Framework v4.0.1
+            </footer>
+        </div>
+    </main>
+  </div>
+
+  <script>
+    function updateFileName(input) {
+        const label = document.getElementById('file-label');
+        if (input.files && input.files[0]) {
+            label.innerText = input.files[0].name.substring(0, 20) + "...";
+            label.classList.add('text-emerald-600');
+        }
+    }
+  </script>
+</body>
+</html>
